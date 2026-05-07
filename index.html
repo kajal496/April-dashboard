@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>April 2025 — Sales Performance Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#EFEEE9;color:#1C1C1C;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:960px;margin:0 auto;background:#fff;border:1px solid #D9D7D0;}
+
+.hdr{background:#111;color:#fff;padding:44px 52px 36px;position:relative;overflow:hidden;}
+.hdr::after{content:'APR';position:absolute;right:-10px;bottom:-30px;font-size:160px;font-weight:700;color:rgba(255,255,255,0.04);line-height:1;pointer-events:none;}
+.hdr-eye{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#666;margin-bottom:10px;}
+.hdr-title{font-size:36px;font-weight:700;letter-spacing:-.03em;line-height:1;}
+.hdr-sub{font-size:13px;color:#666;margin-top:6px;font-weight:300;}
+.hdr-meta{position:absolute;top:44px;right:52px;text-align:right;}
+.hdr-meta-val{font-size:28px;font-weight:700;color:#fff;letter-spacing:-.02em;font-family:'JetBrains Mono',monospace;}
+.hdr-meta-lbl{font-size:10px;color:#555;font-weight:500;letter-spacing:.08em;text-transform:uppercase;}
+
+.exec-strip{background:#F7F6F2;border-bottom:1px solid #E0DDD6;padding:28px 52px;}
+.exec-title{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#999;margin-bottom:16px;}
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.kpi{background:#fff;border:1px solid #E0DDD6;border-radius:10px;padding:16px 18px;}
+.kpi-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#999;margin-bottom:8px;}
+.kpi-num{font-size:24px;font-weight:700;letter-spacing:-.02em;font-family:'JetBrains Mono',monospace;color:#111;}
+.kpi-sub{font-size:10px;color:#999;margin-top:4px;}
+.kpi-green .kpi-num{color:#2E7D32;}
+.kpi-blue .kpi-num{color:#1565C0;}
+.kpi-purple .kpi-num{color:#7B1FA2;}
+
+.nav{display:flex;border-bottom:1px solid #E0DDD6;background:#fff;padding:0 52px;position:sticky;top:0;z-index:10;}
+.nbtn{padding:14px 0;margin-right:28px;font-size:12px;font-weight:600;color:#aaa;cursor:pointer;border:none;border-bottom:2px solid transparent;background:none;font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:.02em;transition:all .15s;}
+.nbtn.active{color:#111;border-bottom-color:#111;}
+.nbtn:hover:not(.active){color:#555;}
+
+.body{padding:36px 52px;}
+.sec-hdr{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#aaa;margin-bottom:14px;margin-top:32px;}
+.sec-hdr:first-child{margin-top:0;}
+
+.charts-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.chart-card{background:#fff;border:1px solid #E0DDD6;border-radius:10px;padding:20px 22px;}
+.ct{font-size:13px;font-weight:600;color:#111;margin-bottom:2px;}
+.cs{font-size:11px;color:#aaa;margin-bottom:14px;}
+
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;}
+.li{display:flex;align-items:center;gap:5px;font-size:11px;color:#555;}
+.ld{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+
+.seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px;}
+.seg{border-radius:10px;padding:16px 18px;border:1px solid transparent;}
+.seg-lbl{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;}
+.seg-num{font-size:22px;font-weight:700;letter-spacing:-.02em;font-family:'JetBrains Mono',monospace;margin-bottom:3px;}
+.seg-sub{font-size:11px;opacity:.7;}
+.seg-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px;}
+.seg-sm{border-radius:10px;padding:14px 16px;border:1px solid transparent;}
+.seg-sm-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.seg-sm-num{font-size:16px;font-weight:700;font-family:'JetBrains Mono',monospace;margin-bottom:2px;}
+.seg-sm-sub{font-size:10px;opacity:.7;}
+
+.team-block{margin-bottom:32px;}
+.team-hdr{display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:10px 10px 0 0;border:1px solid #E0DDD6;border-bottom:none;}
+.tdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.tnm{font-size:13px;font-weight:700;color:#111;}
+.tmeta{margin-left:auto;display:flex;gap:20px;}
+.tmeta-item{text-align:right;}
+.tmeta-val{font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.tmeta-lbl{font-size:10px;color:#aaa;font-weight:500;}
+
+table{width:100%;border-collapse:collapse;font-size:12px;border:1px solid #E0DDD6;border-radius:0 0 10px 10px;overflow:hidden;}
+thead th{background:#F7F6F2;padding:9px 13px;text-align:left;font-weight:600;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#888;border-bottom:1px solid #E0DDD6;white-space:nowrap;}
+thead th:not(:first-child){text-align:right;}
+tbody td{padding:10px 13px;border-bottom:1px solid #F2F0EC;color:#222;vertical-align:middle;}
+tbody td:not(:first-child){text-align:right;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:#FAFAF8;}
+.bdm-nm{font-weight:600;}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px;}
+.badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin:1px;}
+.blt{background:#E3F2FD;color:#1565C0;}
+.bsmb{background:#E8F5E9;color:#2E7D32;}
+.bent{background:#FFF3E0;color:#E65100;}
+.bsent{background:#F3E5F5;color:#7B1FA2;}
+.bar-cell{min-width:150px;}
+.bar-wrap{display:flex;align-items:center;gap:7px;}
+.bar{height:5px;border-radius:3px;flex-shrink:0;min-width:2px;}
+
+.src-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;}
+.src-card{background:#F7F6F2;border-radius:10px;padding:16px 18px;}
+.src-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#888;margin-bottom:8px;}
+.src-num{font-size:20px;font-weight:700;font-family:'JetBrains Mono',monospace;color:#111;margin-bottom:3px;}
+.src-sub{font-size:11px;color:#aaa;}
+.src-pct{font-size:12px;font-weight:600;margin-top:4px;}
+
+/* ── Scatter / BDM Performance card ── */
+.perf-table-wrap{overflow-x:auto;}
+.perf-table{width:100%;border-collapse:collapse;font-size:11.5px;}
+.perf-table thead th{background:#F7F6F2;padding:8px 12px;text-align:left;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#888;border-bottom:1px solid #E0DDD6;white-space:nowrap;}
+.perf-table thead th:not(:first-child){text-align:right;}
+.perf-table tbody td{padding:9px 12px;border-bottom:1px solid #F2F0EC;vertical-align:middle;}
+.perf-table tbody td:not(:first-child){text-align:right;}
+.perf-table tbody tr:hover td{background:#FAFAF8;}
+.perf-table tbody tr:last-child td{border-bottom:none;}
+.eff-bar-wrap{display:flex;align-items:center;gap:6px;justify-content:flex-end;}
+.eff-bar-bg{width:80px;height:6px;background:#F0EEE8;border-radius:3px;overflow:hidden;flex-shrink:0;}
+.eff-bar-fill{height:100%;border-radius:3px;}
+
+.ftr{background:#F7F6F2;border-top:1px solid #E0DDD6;padding:18px 52px;display:flex;align-items:center;justify-content:space-between;}
+.ftr-note{font-size:11px;color:#aaa;}
+.ftr-badge{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#888;background:#ECEAE4;padding:4px 10px;border-radius:4px;}
+
+.panel{display:none;}
+.panel.active{display:block;}
+
+@media(max-width:700px){
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .charts-2{grid-template-columns:1fr;}
+  .seg4,.seg-row{grid-template-columns:repeat(2,1fr);}
+  .src-grid{grid-template-columns:1fr;}
+  .body,.exec-strip,.hdr{padding-left:20px;padding-right:20px;}
+  .nav{padding:0 20px;}
+  .ftr{padding:14px 20px;}
+  .hdr-meta{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-meta">
+    <div class="hdr-meta-val">₹43.2L</div>
+    <div class="hdr-meta-lbl">Total Revenue</div>
+  </div>
+  <div class="hdr-eye">Monthly Sales Report · April 2025</div>
+  <div class="hdr-title">Performance Dashboard</div>
+  <div class="hdr-sub">Teams: Ashutosh Virmani &nbsp;·&nbsp; Lalit &nbsp;·&nbsp; Jaspreet &nbsp;·&nbsp; 17 BDMs</div>
+</div>
+
+<!-- EXEC SUMMARY -->
+<div class="exec-strip">
+  <div class="exec-title">Executive Summary — At a Glance</div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-lbl">Total Revenue</div><div class="kpi-num">₹43.2L</div><div class="kpi-sub">₹4,319,510 combined</div></div>
+    <div class="kpi kpi-purple"><div class="kpi-lbl">Top Team</div><div class="kpi-num">Ashutosh</div><div class="kpi-sub">₹22.5L · 52% share</div></div>
+    <div class="kpi"><div class="kpi-lbl">Total Orders</div><div class="kpi-num">4,62,038</div><div class="kpi-sub">All teams combined</div></div>
+    <div class="kpi"><div class="kpi-lbl">Accounts</div><div class="kpi-num">96</div><div class="kpi-sub">17 active BDMs</div></div>
+    <div class="kpi kpi-green"><div class="kpi-lbl">Smart Carts</div><div class="kpi-num">14</div><div class="kpi-sub">Deployed this month</div></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nbtn active" onclick="showTab('all',this)">All Teams</button>
+  <button class="nbtn" onclick="showTab('jaspreet',this)">Team Jaspreet</button>
+  <button class="nbtn" onclick="showTab('lalit',this)">Team Lalit</button>
+  <button class="nbtn" onclick="showTab('ashutosh',this)">Team Ashutosh</button>
+</div>
+
+<div class="body">
+
+<!-- ══════════════ ALL TEAMS ══════════════ -->
+<div id="panel-all" class="panel active">
+
+  <div class="sec-hdr">Revenue Overview</div>
+  <div class="charts-2">
+    <div class="chart-card">
+      <div class="ct">Revenue by BDM</div>
+      <div class="cs">Sorted by total · values shown on bars</div>
+      <div style="position:relative;width:100%;height:400px;">
+        <canvas id="c-bdm-all" role="img" aria-label="Horizontal bar chart of revenue by BDM">Revenue by BDM</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="ct">Team Revenue Share</div>
+      <div class="cs">% contribution of total ₹43.2L</div>
+      <div id="pie-legend-all" class="leg"></div>
+      <div style="position:relative;width:100%;height:310px;">
+        <canvas id="c-team-pie" role="img" aria-label="Doughnut chart of team revenue share">Team share</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-hdr">Revenue Sources</div>
+  <div class="src-grid">
+    <div class="src-card">
+      <div class="src-lbl">Checkout Revenue</div>
+      <div class="src-num">₹23.1L</div>
+      <div class="src-sub">₹2,307,671</div>
+      <div class="src-pct" style="color:#1565C0;">53.4% of total</div>
+    </div>
+    <div class="src-card">
+      <div class="src-lbl">S2S Revenue</div>
+      <div class="src-num">₹18.2L</div>
+      <div class="src-sub">₹1,819,969</div>
+      <div class="src-pct" style="color:#E65100;">42.1% of total</div>
+    </div>
+    <div class="src-card">
+      <div class="src-lbl">Cart Revenue</div>
+      <div class="src-num">₹1.9L</div>
+      <div class="src-sub">₹191,870</div>
+      <div class="src-pct" style="color:#2E7D32;">4.4% of total</div>
+    </div>
+  </div>
+
+  <div class="charts-2">
+    <div class="chart-card">
+      <div class="ct">Account Count by Segment</div>
+      <div class="cs">Number of accounts · values shown on bars</div>
+      <div style="position:relative;width:100%;height:230px;">
+        <canvas id="c-seg-bar" role="img" aria-label="Segment account counts">Segment accounts</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="ct">Revenue by Source — By Team</div>
+      <div class="cs">Checkout · S2S · Cart · values shown per stack</div>
+      <div class="leg">
+        <span class="li"><span class="ld" style="background:#1565C0"></span>Checkout</span>
+        <span class="li"><span class="ld" style="background:#E65100"></span>S2S</span>
+        <span class="li"><span class="ld" style="background:#2E7D32"></span>Cart</span>
+      </div>
+      <div style="position:relative;width:100%;height:200px;">
+        <canvas id="c-src-stacked" role="img" aria-label="Revenue sources by team">Revenue sources</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-hdr">Revenue by Segment</div>
+  <div class="seg4">
+    <div class="seg" style="background:#EEF6FF;border-color:#BBDEFB;">
+      <div class="seg-lbl" style="color:#1565C0;">LT Segment</div>
+      <div class="seg-num" style="color:#0D47A1;">₹2.8L</div>
+      <div class="seg-sub" style="color:#1976D2;">₹284,914 · 42 accounts</div>
+    </div>
+    <div class="seg" style="background:#E8F5E9;border-color:#C8E6C9;">
+      <div class="seg-lbl" style="color:#2E7D32;">SMB Segment</div>
+      <div class="seg-num" style="color:#1B5E20;">₹14.8L</div>
+      <div class="seg-sub" style="color:#388E3C;">₹1,480,673 · 49 accounts</div>
+    </div>
+    <div class="seg" style="background:#FFF3E0;border-color:#FFE082;">
+      <div class="seg-lbl" style="color:#E65100;">Enterprise</div>
+      <div class="seg-num" style="color:#BF360C;">₹1.8L</div>
+      <div class="seg-sub" style="color:#E64A19;">₹179,184 · 4 accounts</div>
+    </div>
+    <div class="seg" style="background:#F3E5F5;border-color:#E1BEE7;">
+      <div class="seg-lbl" style="color:#7B1FA2;">Super ENT</div>
+      <div class="seg-num" style="color:#4A148C;">₹3.6L</div>
+      <div class="seg-sub" style="color:#8E24AA;">₹362,900 · 1 account</div>
+    </div>
+  </div>
+
+  <!-- BDM PERFORMANCE TABLE replacing bubble chart -->
+  <div class="sec-hdr">BDM Performance — Orders & Revenue Efficiency</div>
+  <div class="chart-card" style="margin-bottom:28px;">
+    <div class="ct">Orders vs Revenue — All BDMs</div>
+    <div class="cs">Revenue per 1,000 orders (efficiency) · Smart Cart count · ranked by total revenue</div>
+    <div class="leg">
+      <span class="li"><span class="ld" style="background:#3A7BD5"></span>Team Jaspreet</span>
+      <span class="li"><span class="ld" style="background:#2E7D32"></span>Team Lalit</span>
+      <span class="li"><span class="ld" style="background:#7B1FA2"></span>Team Ashutosh</span>
+    </div>
+    <div class="perf-table-wrap">
+      <table class="perf-table" id="perf-tbl">
+        <thead><tr>
+          <th>BDM</th>
+          <th>Team</th>
+          <th>Total Orders</th>
+          <th>Total Revenue</th>
+          <th>Smart Carts</th>
+          <th>Rev / 1K Orders</th>
+          <th>Efficiency</th>
+        </tr></thead>
+        <tbody id="perf-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sec-hdr">All BDMs — Complete Data</div>
+  <div class="team-block">
+    <div class="team-hdr" style="background:#F7F6F2;">
+      <span class="tdot" style="background:#444;"></span>
+      <span class="tnm">All Teams Combined</span>
+      <div class="tmeta">
+        <div class="tmeta-item"><div class="tmeta-val">₹43.2L</div><div class="tmeta-lbl">Total Revenue</div></div>
+        <div class="tmeta-item"><div class="tmeta-val">96</div><div class="tmeta-lbl">Accounts</div></div>
+        <div class="tmeta-item"><div class="tmeta-val">4,62,038</div><div class="tmeta-lbl">Orders</div></div>
+      </div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Team</th><th>BDM</th><th>Accounts</th><th>Orders</th><th>Carts</th>
+        <th>Checkout</th><th>S2S</th><th>Cart Rev</th><th>Total Revenue</th>
+      </tr></thead>
+      <tbody id="all-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════ JASPREET ══════════════ -->
+<div id="panel-jaspreet" class="panel">
+  <div class="sec-hdr">Team Jaspreet — Overview</div>
+  <div class="kpi-row" style="margin-bottom:20px;">
+    <div class="kpi kpi-blue"><div class="kpi-lbl">Team Revenue</div><div class="kpi-num">₹9.2L</div><div class="kpi-sub">₹921,137 total</div></div>
+    <div class="kpi"><div class="kpi-lbl">BDMs</div><div class="kpi-num">5</div><div class="kpi-sub">Active this month</div></div>
+    <div class="kpi"><div class="kpi-lbl">Accounts</div><div class="kpi-num">32</div><div class="kpi-sub">Managed</div></div>
+    <div class="kpi"><div class="kpi-lbl">Orders</div><div class="kpi-num">80,519</div><div class="kpi-sub">Total</div></div>
+    <div class="kpi"><div class="kpi-lbl">Smart Carts</div><div class="kpi-num">8</div><div class="kpi-sub">Deployed</div></div>
+  </div>
+
+  <div class="charts-2">
+    <div class="chart-card">
+      <div class="ct">BDM Revenue — Team Jaspreet</div>
+      <div class="cs">Revenue per BDM · values shown on bars</div>
+      <div style="position:relative;width:100%;height:260px;">
+        <canvas id="c-j-rev" role="img" aria-label="Revenue Team Jaspreet">Jaspreet revenue</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="ct">Revenue Sources</div>
+      <div class="cs">Checkout · S2S · Cart per BDM · values on segments</div>
+      <div class="leg">
+        <span class="li"><span class="ld" style="background:#1565C0"></span>Checkout</span>
+        <span class="li"><span class="ld" style="background:#E65100"></span>S2S</span>
+        <span class="li"><span class="ld" style="background:#2E7D32"></span>Cart</span>
+      </div>
+      <div style="position:relative;width:100%;height:230px;">
+        <canvas id="c-j-src" role="img" aria-label="Revenue sources Jaspreet">Jaspreet sources</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:16px;"></div>
+  <div class="sec-hdr">Segment Distribution</div>
+  <div class="seg-row">
+    <div class="seg-sm" style="background:#EEF6FF;border-color:#BBDEFB;"><div class="seg-sm-lbl" style="color:#1565C0;">LT</div><div class="seg-sm-num" style="color:#0D47A1;">7 accounts</div><div class="seg-sm-sub" style="color:#1976D2;">₹49,518 revenue</div></div>
+    <div class="seg-sm" style="background:#E8F5E9;border-color:#C8E6C9;"><div class="seg-sm-lbl" style="color:#2E7D32;">SMB</div><div class="seg-sm-num" style="color:#1B5E20;">23 accounts</div><div class="seg-sm-sub" style="color:#388E3C;">₹5,32,194 revenue</div></div>
+    <div class="seg-sm" style="background:#FFF3E0;border-color:#FFE082;"><div class="seg-sm-lbl" style="color:#E65100;">Enterprise</div><div class="seg-sm-num" style="color:#BF360C;">1 account</div><div class="seg-sm-sub" style="color:#E64A19;">₹28,306 revenue</div></div>
+  </div>
+
+  <div class="sec-hdr">BDM Detail</div>
+  <div class="team-block">
+    <div class="team-hdr" style="background:#EEF6FF;">
+      <span class="tdot" style="background:#3A7BD5;"></span>
+      <span class="tnm">Team Jaspreet</span>
+      <div class="tmeta">
+        <div class="tmeta-item"><div class="tmeta-val" style="color:#1565C0;">₹9.2L</div><div class="tmeta-lbl">Revenue</div></div>
+        <div class="tmeta-item"><div class="tmeta-val">5</div><div class="tmeta-lbl">BDMs</div></div>
+      </div>
+    </div>
+    <table><thead><tr><th>BDM</th><th>Accts</th><th>Orders</th><th>Carts</th><th>Segments</th><th>LT Rev</th><th>SMB Rev</th><th>ENT Rev</th><th>Checkout</th><th>S2S</th><th>Cart Rev</th><th>Total</th></tr></thead><tbody>
+      <tr><td class="bdm-nm">Akanksha</td><td>4</td><td class="mono">6,040</td><td>2</td><td><span class="badge blt">LT 2</span><span class="badge bsmb">SMB 2</span></td><td class="mono">₹4,994</td><td class="mono">₹41,428</td><td class="mono">—</td><td class="mono">₹46,422</td><td class="mono">—</td><td class="mono">₹29,450</td><td class="mono" style="font-weight:700;">₹75,872</td></tr>
+      <tr><td class="bdm-nm">Pratibha</td><td>11</td><td class="mono">36,607</td><td>0</td><td><span class="badge bsmb">SMB 11</span></td><td class="mono">—</td><td class="mono">₹2,62,718</td><td class="mono">—</td><td class="mono">₹2,62,718</td><td class="mono">—</td><td class="mono">—</td><td class="mono" style="font-weight:700;">₹2,62,718</td></tr>
+      <tr><td class="bdm-nm">Yatin Kapoor</td><td>3</td><td class="mono">10,794</td><td>2</td><td><span class="badge blt">LT 1</span><span class="badge bsmb">SMB 1</span><span class="badge bent">ENT 1</span></td><td class="mono">₹9,004</td><td class="mono">₹19,128</td><td class="mono">₹28,306</td><td class="mono">₹56,438</td><td class="mono">₹2,19,969</td><td class="mono">₹8,550</td><td class="mono" style="font-weight:700;">₹2,84,957</td></tr>
+      <tr><td class="bdm-nm">Shubham</td><td>3</td><td class="mono">1,208</td><td>0</td><td><span class="badge blt">LT 3</span></td><td class="mono">₹34,375</td><td class="mono">—</td><td class="mono">—</td><td class="mono">₹34,375</td><td class="mono">—</td><td class="mono">—</td><td class="mono" style="font-weight:700;">₹34,375</td></tr>
+      <tr><td class="bdm-nm">Vishant Suri</td><td>11</td><td class="mono">25,870</td><td>4</td><td><span class="badge blt">LT 1</span><span class="badge bsmb">SMB 10</span></td><td class="mono">₹1,145</td><td class="mono">₹2,08,920</td><td class="mono">—</td><td class="mono">₹2,10,065</td><td class="mono">—</td><td class="mono">₹54,150</td><td class="mono" style="font-weight:700;">₹2,64,215</td></tr>
+      <tr style="background:#F7F6F2;font-weight:700;"><td>TOTAL</td><td>32</td><td class="mono">80,519</td><td>8</td><td></td><td class="mono">₹49,518</td><td class="mono">₹5,32,194</td><td class="mono">₹28,306</td><td class="mono">₹6,10,018</td><td class="mono">₹2,19,969</td><td class="mono">₹92,150</td><td class="mono" style="color:#1565C0;">₹9,22,137</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ══════════════ LALIT ══════════════ -->
+<div id="panel-lalit" class="panel">
+  <div class="sec-hdr">Team Lalit — Overview</div>
+  <div class="kpi-row" style="margin-bottom:20px;">
+    <div class="kpi kpi-green"><div class="kpi-lbl">Team Revenue</div><div class="kpi-num">₹11.4L</div><div class="kpi-sub">₹1,142,869 total</div></div>
+    <div class="kpi"><div class="kpi-lbl">BDMs</div><div class="kpi-num">8</div><div class="kpi-sub">Active this month</div></div>
+    <div class="kpi"><div class="kpi-lbl">Accounts</div><div class="kpi-num">58</div><div class="kpi-sub">Managed</div></div>
+    <div class="kpi"><div class="kpi-lbl">Orders</div><div class="kpi-num">1,61,281</div><div class="kpi-sub">Total</div></div>
+    <div class="kpi"><div class="kpi-lbl">Smart Carts</div><div class="kpi-num">5</div><div class="kpi-sub">Deployed</div></div>
+  </div>
+
+  <div class="charts-2">
+    <div class="chart-card">
+      <div class="ct">BDM Revenue — Team Lalit</div>
+      <div class="cs">Revenue per BDM · values shown on bars</div>
+      <div style="position:relative;width:100%;height:300px;">
+        <canvas id="c-l-rev" role="img" aria-label="Revenue Team Lalit">Lalit revenue</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="ct">Revenue Sources per BDM</div>
+      <div class="cs">Checkout · Cart breakdown · values on segments</div>
+      <div class="leg">
+        <span class="li"><span class="ld" style="background:#1565C0"></span>Checkout</span>
+        <span class="li"><span class="ld" style="background:#2E7D32"></span>Cart</span>
+      </div>
+      <div style="position:relative;width:100%;height:270px;">
+        <canvas id="c-l-src" role="img" aria-label="Revenue sources Lalit">Lalit sources</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:16px;"></div>
+  <div class="sec-hdr">Segment Distribution</div>
+  <div class="seg-row">
+    <div class="seg-sm" style="background:#EEF6FF;border-color:#BBDEFB;"><div class="seg-sm-lbl" style="color:#1565C0;">LT</div><div class="seg-sm-num" style="color:#0D47A1;">31 accounts</div><div class="seg-sm-sub" style="color:#1976D2;">₹2,20,316 revenue</div></div>
+    <div class="seg-sm" style="background:#E8F5E9;border-color:#C8E6C9;"><div class="seg-sm-lbl" style="color:#2E7D32;">SMB</div><div class="seg-sm-num" style="color:#1B5E20;">21 accounts</div><div class="seg-sm-sub" style="color:#388E3C;">₹7,28,514 revenue</div></div>
+    <div class="seg-sm" style="background:#FFF3E0;border-color:#FFE082;"><div class="seg-sm-lbl" style="color:#E65100;">Enterprise</div><div class="seg-sm-num" style="color:#BF360C;">2 accounts</div><div class="seg-sm-sub" style="color:#E64A19;">₹90,349 revenue</div></div>
+  </div>
+
+  <div class="sec-hdr">BDM Detail</div>
+  <div class="team-block">
+    <div class="team-hdr" style="background:#E8F5E9;">
+      <span class="tdot" style="background:#2E7D32;"></span>
+      <span class="tnm">Team Lalit</span>
+      <div class="tmeta">
+        <div class="tmeta-item"><div class="tmeta-val" style="color:#2E7D32;">₹11.4L</div><div class="tmeta-lbl">Revenue</div></div>
+        <div class="tmeta-item"><div class="tmeta-val">8</div><div class="tmeta-lbl">BDMs</div></div>
+      </div>
+    </div>
+    <table><thead><tr><th>BDM</th><th>Accts</th><th>Orders</th><th>Carts</th><th>Segments</th><th>LT Rev</th><th>SMB Rev</th><th>ENT Rev</th><th>Checkout</th><th>S2S</th><th>Cart Rev</th><th>Total</th></tr></thead><tbody>
+      <tr><td class="bdm-nm">Nishant</td><td>10</td><td class="mono">59,423</td><td>1</td><td><span class="badge blt">LT 4</span><span class="badge bsmb">SMB 5</span><span class="badge bent">ENT 1</span></td><td class="mono">₹17,179</td><td class="mono">₹2,80,297</td><td class="mono">₹85,942</td><td class="mono">₹3,83,418</td><td class="mono">—</td><td class="mono">₹11,040</td><td class="mono" style="font-weight:700;">₹3,94,458</td></tr>
+      <tr><td class="bdm-nm">Lalit</td><td>2</td><td class="mono">3,304</td><td>0</td><td><span class="badge blt">LT 1</span><span class="badge bsmb">SMB 1</span></td><td class="mono">₹16,080</td><td class="mono">₹6,474</td><td class="mono">—</td><td class="mono">₹22,554</td><td class="mono">—</td><td class="mono">—</td><td class="mono" style="font-weight:700;">₹22,554</td></tr>
+      <tr><td class="bdm-nm">Harsh</td><td>4</td><td class="mono">21,100</td><td>0</td><td><span class="badge blt">LT 2</span><span class="badge bsmb">SMB 1</span><span class="badge bent">ENT 1</span></td><td class="mono">₹15,092</td><td class="mono">₹63,035</td><td class="mono">₹4,407</td><td class="mono">₹82,534</td><td class="mono">—</td><td class="mono">—</td><td class="mono" style="font-weight:700;">₹82,534</td></tr>
+      <tr><td class="bdm-nm">Amritanshu</td><td>15</td><td class="mono">16,746</td><td>2</td><td><span class="badge blt">LT 11</span><span class="badge bsmb">SMB 4</span></td><td class="mono">₹27,441</td><td class="mono">₹70,512</td><td class="mono">—</td><td class="mono">₹97,953</td><td class="mono">—</td><td class="mono">₹14,720</td><td class="mono" style="font-weight:700;">₹1,12,673</td></tr>
+      <tr><td class="bdm-nm">Gyan</td><td>13</td><td class="mono">32,667</td><td>0</td><td><span class="badge blt">LT 7</span><span class="badge bsmb">SMB 6</span></td><td class="mono">₹65,931</td><td class="mono">₹1,91,577</td><td class="mono">—</td><td class="mono">₹2,57,508</td><td class="mono">—</td><td class="mono">—</td><td class="mono" style="font-weight:700;">₹2,57,508</td></tr>
+      <tr><td class="bdm-nm">Vaishnavi</td><td>4</td><td class="mono">3,447</td><td>2</td><td><span class="badge blt">LT 4</span></td><td class="mono">₹45,893</td><td class="mono">—</td><td class="mono">—</td><td class="mono">₹45,893</td><td class="mono">—</td><td class="mono">₹62,560</td><td class="mono" style="font-weight:700;">₹1,08,453</td></tr>
+      <tr><td class="bdm-nm">Vikas</td><td>8</td><td class="mono">23,185</td><td>0</td><td><span class="badge blt">LT 5</span><span class="badge bsmb">SMB 3</span></td><td class="mono">₹46,460</td><td class="mono">₹1,05,206</td><td class="mono">—</td><td class="mono">₹1,51,666</td><td class="mono">—</td><td class="mono">—</td><td class="mono" style="font-weight:700;">₹1,51,666</td></tr>
+      <tr><td class="bdm-nm">Ashutosh</td><td>2</td><td class="mono">1,409</td><td>0</td><td><span class="badge blt">LT 1</span><span class="badge bsmb">SMB 1</span></td><td class="mono">₹1,320</td><td class="mono">₹11,710</td><td class="mono">—</td><td class="mono">₹13,029</td><td class="mono">—</td><td class="mono">—</td><td class="mono" style="font-weight:700;">₹13,029</td></tr>
+      <tr style="background:#F7F6F2;font-weight:700;"><td>TOTAL</td><td>58</td><td class="mono">1,61,281</td><td>5</td><td></td><td class="mono">₹2,20,396</td><td class="mono">₹7,28,811</td><td class="mono">₹90,349</td><td class="mono">₹10,54,555</td><td class="mono">—</td><td class="mono">₹88,320</td><td class="mono" style="color:#2E7D32;">₹11,42,875</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ══════════════ ASHUTOSH ══════════════ -->
+<div id="panel-ashutosh" class="panel">
+  <div class="sec-hdr">Team Ashutosh Virmani — Overview</div>
+  <div class="kpi-row" style="margin-bottom:20px;">
+    <div class="kpi kpi-purple"><div class="kpi-lbl">Team Revenue</div><div class="kpi-num">₹22.5L</div><div class="kpi-sub">₹2,254,497 total</div></div>
+    <div class="kpi"><div class="kpi-lbl">BDMs</div><div class="kpi-num">4</div><div class="kpi-sub">Active this month</div></div>
+    <div class="kpi"><div class="kpi-lbl">Accounts</div><div class="kpi-num">6</div><div class="kpi-sub">Managed</div></div>
+    <div class="kpi"><div class="kpi-lbl">Orders</div><div class="kpi-num">2,20,238</div><div class="kpi-sub">Total</div></div>
+    <div class="kpi"><div class="kpi-lbl">Smart Carts</div><div class="kpi-num">1</div><div class="kpi-sub">Deployed</div></div>
+  </div>
+
+  <div class="charts-2">
+    <div class="chart-card">
+      <div class="ct">BDM Revenue — Team Ashutosh</div>
+      <div class="cs">Revenue per BDM · values shown on bars</div>
+      <div style="position:relative;width:100%;height:240px;">
+        <canvas id="c-a-rev" role="img" aria-label="Revenue Team Ashutosh">Ashutosh revenue</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="ct">Revenue Sources</div>
+      <div class="cs">Checkout · S2S · Cart · values on segments</div>
+      <div class="leg">
+        <span class="li"><span class="ld" style="background:#7B1FA2"></span>Checkout</span>
+        <span class="li"><span class="ld" style="background:#E65100"></span>S2S</span>
+        <span class="li"><span class="ld" style="background:#2E7D32"></span>Cart</span>
+      </div>
+      <div style="position:relative;width:100%;height:210px;">
+        <canvas id="c-a-src" role="img" aria-label="Revenue sources Ashutosh">Ashutosh sources</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:16px;"></div>
+  <div style="background:#F3E5F5;border:1px solid #CE93D8;border-radius:10px;padding:16px 20px;margin-bottom:20px;">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7B1FA2;margin-bottom:6px;">Star Performer</div>
+    <div style="font-size:15px;font-weight:700;color:#4A148C;">Ashutosh Virmani — Super Enterprise Account</div>
+    <div style="font-size:12px;color:#7B1FA2;margin-top:4px;">1,90,000 orders · ₹19,74,300 revenue · S2S: ₹16,00,000 · Checkout: ₹3,62,900 · Cart: ₹11,400</div>
+    <div style="font-size:11px;color:#9C27B0;margin-top:4px;">This single account drives 45.7% of all-team combined revenue</div>
+  </div>
+
+  <div class="sec-hdr">BDM Detail</div>
+  <div class="team-block">
+    <div class="team-hdr" style="background:#F3E5F5;">
+      <span class="tdot" style="background:#7B1FA2;"></span>
+      <span class="tnm">Team Ashutosh Virmani</span>
+      <div class="tmeta">
+        <div class="tmeta-item"><div class="tmeta-val" style="color:#7B1FA2;">₹22.5L</div><div class="tmeta-lbl">Revenue</div></div>
+        <div class="tmeta-item"><div class="tmeta-val">4</div><div class="tmeta-lbl">BDMs</div></div>
+      </div>
+    </div>
+    <table><thead><tr><th>BDM</th><th>Accts</th><th>Orders</th><th>Carts</th><th>Segments</th><th>Segment Rev</th><th>Checkout</th><th>S2S</th><th>Cart Rev</th><th>Total</th></tr></thead><tbody>
+      <tr><td class="bdm-nm">Ashutosh Virmani</td><td>1</td><td class="mono">1,90,000</td><td>1</td><td><span class="badge bsent">Super ENT</span></td><td class="mono">₹3,62,900</td><td class="mono">₹3,62,900</td><td class="mono">₹16,00,000</td><td class="mono">₹11,400</td><td class="mono" style="font-weight:700;color:#7B1FA2;">₹19,74,300</td></tr>
+      <tr><td class="bdm-nm">Ujjwal</td><td>2</td><td class="mono">15,488</td><td>0</td><td><span class="badge bsmb">SMB 1</span><span class="badge bent">ENT 1</span></td><td class="mono">₹2,24,713</td><td class="mono">₹2,24,713</td><td class="mono">—</td><td class="mono">—</td><td class="mono" style="font-weight:700;">₹2,24,713</td></tr>
+      <tr><td class="bdm-nm">Shruti</td><td>3</td><td class="mono">14,750</td><td>0</td><td><span class="badge bsmb">SMB 3</span></td><td class="mono">₹55,484</td><td class="mono">₹55,484</td><td class="mono">—</td><td class="mono">—</td><td class="mono" style="font-weight:700;">₹55,484</td></tr>
+      <tr><td class="bdm-nm">Muskan</td><td>0</td><td class="mono">—</td><td>0</td><td>—</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td><td class="mono" style="color:#bbb;">₹0</td></tr>
+      <tr style="background:#F7F6F2;font-weight:700;"><td>TOTAL</td><td>6</td><td class="mono">2,20,238</td><td>1</td><td></td><td class="mono">₹6,43,097</td><td class="mono">₹6,43,097</td><td class="mono">₹16,00,000</td><td class="mono">₹11,400</td><td class="mono" style="color:#7B1FA2;">₹22,54,497</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+</div><!-- /body -->
+
+<div class="ftr">
+  <span class="ftr-note">Data as of April 2025 &nbsp;·&nbsp; All figures in INR &nbsp;·&nbsp; Open in Chrome / Safari for best experience</span>
+  <span class="ftr-badge">Confidential</span>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const BLUE='#3A7BD5',GREEN='#2E7D32',PURPLE='#7B1FA2',ORANGE='#E65100',TEAL='#00796B';
+Chart.defaults.font.family="'Plus Jakarta Sans',sans-serif";
+Chart.defaults.font.size=11;
+Chart.defaults.color='#888';
+
+const ALL=[
+  {team:'Jaspreet',name:'Akanksha',   accts:4, orders:6040,  carts:2,chk:46422, s2s:0,      cart:29450, total:75872,  col:BLUE},
+  {team:'Jaspreet',name:'Pratibha',   accts:11,orders:36607, carts:0,chk:262718,s2s:0,      cart:0,     total:262718, col:BLUE},
+  {team:'Jaspreet',name:'Yatin Kapoor',accts:3,orders:10794, carts:2,chk:56438, s2s:219969, cart:8550,  total:284957, col:BLUE},
+  {team:'Jaspreet',name:'Shubham',    accts:3, orders:1208,  carts:0,chk:34375, s2s:0,      cart:0,     total:34375,  col:BLUE},
+  {team:'Jaspreet',name:'Vishant Suri',accts:11,orders:25870,carts:4,chk:210065,s2s:0,      cart:54150, total:264215, col:BLUE},
+  {team:'Lalit',   name:'Nishant',    accts:10,orders:59423, carts:1,chk:383418,s2s:0,      cart:11040, total:394458, col:GREEN},
+  {team:'Lalit',   name:'Lalit',      accts:2, orders:3304,  carts:0,chk:22554, s2s:0,      cart:0,     total:22554,  col:GREEN},
+  {team:'Lalit',   name:'Harsh',      accts:4, orders:21100, carts:0,chk:82534, s2s:0,      cart:0,     total:82534,  col:GREEN},
+  {team:'Lalit',   name:'Amritanshu', accts:15,orders:16746, carts:2,chk:97953, s2s:0,      cart:14720, total:112673, col:GREEN},
+  {team:'Lalit',   name:'Gyan',       accts:13,orders:32667, carts:0,chk:257508,s2s:0,      cart:0,     total:257508, col:GREEN},
+  {team:'Lalit',   name:'Vaishnavi',  accts:4, orders:3447,  carts:2,chk:45893, s2s:0,      cart:62560, total:108453, col:GREEN},
+  {team:'Lalit',   name:'Vikas',      accts:8, orders:23185, carts:0,chk:151666,s2s:0,      cart:0,     total:151666, col:GREEN},
+  {team:'Lalit',   name:'Ashutosh',   accts:2, orders:1409,  carts:0,chk:13029, s2s:0,      cart:0,     total:13029,  col:GREEN},
+  {team:'Ashutosh',name:'A. Virmani', accts:1, orders:190000,carts:1,chk:362900,s2s:1600000,cart:11400, total:1974300,col:PURPLE},
+  {team:'Ashutosh',name:'Ujjwal',     accts:2, orders:15488, carts:0,chk:224713,s2s:0,      cart:0,     total:224713, col:PURPLE},
+  {team:'Ashutosh',name:'Shruti',     accts:3, orders:14750, carts:0,chk:55484, s2s:0,      cart:0,     total:55484,  col:PURPLE},
+  {team:'Ashutosh',name:'Muskan',     accts:0, orders:0,     carts:0,chk:0,     s2s:0,      cart:0,     total:0,      col:PURPLE},
+];
+
+const fmtS=v=>v>=100000?'₹'+(v/100000).toFixed(1)+'L':v>=1000?'₹'+(v/1000).toFixed(0)+'K':v>0?'₹'+v:'';
+const fmtFull=v=>'₹'+v.toLocaleString('en-IN');
+const fmtN=v=>v>=100000?(v/100000).toFixed(1)+'L':v>=1000?(v/1000).toFixed(0)+'K':String(v);
+
+// ── Plugin: draw data labels on bars ──────────────────────────────────
+const labelPlugin={
+  id:'barLabels',
+  afterDatasetsDraw(chart,_,opts){
+    const{ctx,data}=chart;
+    const horizontal=opts&&opts.horizontal;
+    chart.data.datasets.forEach((ds,di)=>{
+      const meta=chart.getDatasetMeta(di);
+      if(meta.hidden)return;
+      meta.data.forEach((bar,j)=>{
+        const v=ds.data[j];
+        if(!v||v<=0)return;
+        const lbl=fmtS(v);
+        ctx.save();
+        ctx.font='500 10px "Plus Jakarta Sans"';
+        ctx.fillStyle='#333';
+        if(horizontal){
+          ctx.textAlign='left';ctx.textBaseline='middle';
+          ctx.fillText(lbl,bar.x+5,bar.y);
+        } else {
+          ctx.textAlign='center';ctx.textBaseline='bottom';
+          ctx.fillText(lbl,bar.x,bar.y-3);
+        }
+        ctx.restore();
+      });
+    });
+  }
+};
+
+// ── Plugin: draw labels INSIDE stacked bars ──────────────────────────
+const stackedLabelPlugin={
+  id:'stackedLabels',
+  afterDatasetsDraw(chart){
+    const{ctx}=chart;
+    chart.data.datasets.forEach((ds,di)=>{
+      const meta=chart.getDatasetMeta(di);
+      if(meta.hidden)return;
+      meta.data.forEach((bar,j)=>{
+        const v=ds.data[j];
+        if(!v||v<50000)return;
+        const lbl=fmtS(v);
+        const bw=Math.abs(bar.base-bar.y);
+        if(bw<18)return;
+        ctx.save();
+        ctx.font='500 10px "Plus Jakarta Sans"';
+        ctx.fillStyle='rgba(255,255,255,0.92)';
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText(lbl,bar.x,(bar.y+bar.base)/2);
+        ctx.restore();
+      });
+    });
+  }
+};
+
+// ── Plugin: draw labels INSIDE horizontal stacked bars ───────────────
+const hStackedLabelPlugin={
+  id:'hStackedLabels',
+  afterDatasetsDraw(chart){
+    const{ctx}=chart;
+    chart.data.datasets.forEach((ds,di)=>{
+      const meta=chart.getDatasetMeta(di);
+      if(meta.hidden)return;
+      meta.data.forEach((bar,j)=>{
+        const v=ds.data[j];
+        if(!v||v<30000)return;
+        const bw=Math.abs(bar.x-bar.base);
+        if(bw<40)return;
+        const lbl=fmtS(v);
+        ctx.save();
+        ctx.font='500 10px "Plus Jakarta Sans"';
+        ctx.fillStyle='rgba(255,255,255,0.92)';
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText(lbl,(bar.x+bar.base)/2,bar.y);
+        ctx.restore();
+      });
+    });
+  }
+};
+
+// ── Plugin: pie/doughnut labels ──────────────────────────────────────
+const pieLabelPlugin={
+  id:'pieLabels',
+  afterDraw(chart){
+    const{ctx,chartArea:{width,height}}=chart;
+    const cx=width/2,cy=height/2+(chart.chartArea.top||0);
+    chart.data.datasets[0].data.forEach((val,i)=>{
+      const meta=chart.getDatasetMeta(0);
+      const arc=meta.data[i];
+      const mid=(arc.startAngle+arc.endAngle)/2;
+      const r=arc.outerRadius*0.72;
+      const x=cx+Math.cos(mid)*r,y=(chart.chartArea.top||0)+height/2+Math.sin(mid)*r;
+      const total=chart.data.datasets[0].data.reduce((a,b)=>a+b,0);
+      const pct=Math.round(val/total*100)+'%';
+      ctx.save();
+      ctx.font='600 11px "Plus Jakarta Sans"';
+      ctx.fillStyle='rgba(255,255,255,0.95)';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(pct,x,y);
+      ctx.restore();
+    });
+  }
+};
+
+// ── Plugin: bar label outside for horizontal ─────────────────────────
+function makeHBarPlugin(color){
+  return{id:'hLabel'+color,afterDatasetsDraw(chart){
+    const{ctx}=chart;
+    chart.data.datasets.forEach((ds,di)=>{
+      const meta=chart.getDatasetMeta(di);
+      if(meta.hidden)return;
+      meta.data.forEach((bar,j)=>{
+        const v=ds.data[j];if(!v||v<=0)return;
+        ctx.save();
+        ctx.font='500 10px "Plus Jakarta Sans"';
+        ctx.fillStyle='#333';ctx.textAlign='left';ctx.textBaseline='middle';
+        ctx.fillText(fmtS(v),bar.x+5,bar.y);
+        ctx.restore();
+      });
+    });
+  }};
+}
+
+// ── ALL: BDM Revenue horizontal bar ──────────────────────────────────
+const sorted=[...ALL].sort((a,b)=>b.total-a.total);
+new Chart(document.getElementById('c-bdm-all'),{
+  type:'bar',plugins:[makeHBarPlugin('all')],
+  data:{labels:sorted.map(d=>d.name),datasets:[{data:sorted.map(d=>d.total),backgroundColor:sorted.map(d=>d.col+'CC'),borderColor:sorted.map(d=>d.col),borderWidth:1,borderRadius:3}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:65}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtFull(c.raw)}}},
+    scales:{x:{ticks:{callback:v=>fmtS(v),font:{size:10}},grid:{color:'#F2F0EC'}},y:{ticks:{font:{size:11}},grid:{display:false}}}
+  }
+});
+
+// ── ALL: Team Pie with % labels ───────────────────────────────────────
+const teamTotals=[921137,1142869,2254497];
+const teamPieChart=new Chart(document.getElementById('c-team-pie'),{
+  type:'doughnut',plugins:[pieLabelPlugin],
+  data:{labels:['Team Jaspreet','Team Lalit','Team Ashutosh'],datasets:[{data:teamTotals,backgroundColor:[BLUE,GREEN,PURPLE],borderWidth:3,borderColor:'#fff'}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'52%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+fmtFull(c.raw)+' ('+Math.round(c.raw/4318503*100)+'%)'}}}
+  }
+});
+// Custom legend
+const pleg=document.getElementById('pie-legend-all');
+[['Team Jaspreet',BLUE,'₹9.2L (21%)'],['Team Lalit',GREEN,'₹11.4L (26%)'],['Team Ashutosh',PURPLE,'₹22.5L (52%)']].forEach(([lbl,col,val])=>{
+  pleg.innerHTML+=`<span class="li"><span class="ld" style="background:${col}"></span>${lbl} <strong>${val}</strong></span>`;
+});
+
+// ── ALL: Account Count by Segment ────────────────────────────────────
+new Chart(document.getElementById('c-seg-bar'),{
+  type:'bar',
+  plugins:[{id:'segLbl',afterDatasetsDraw(chart){
+    const{ctx}=chart;
+    chart.data.datasets[0].data.forEach((v,j)=>{
+      const meta=chart.getDatasetMeta(0);const bar=meta.data[j];
+      ctx.save();ctx.font='600 11px "Plus Jakarta Sans"';ctx.fillStyle='#333';ctx.textAlign='center';ctx.textBaseline='bottom';
+      ctx.fillText(v+' accts',bar.x,bar.y-4);ctx.restore();
+    });
+  }}],
+  data:{labels:['LT','SMB','Enterprise','Super ENT'],datasets:[{data:[42,49,4,1],backgroundColor:['#BBDEFB','#C8E6C9','#FFE082','#E1BEE7'],borderColor:['#1565C0','#2E7D32','#E65100','#7B1FA2'],borderWidth:1.5,borderRadius:5}]},
+  options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+' accounts'}}},
+    scales:{y:{ticks:{font:{size:10}},grid:{color:'#F2F0EC'},max:60},x:{grid:{display:false}}}
+  }
+});
+
+// ── ALL: Revenue by Source Stacked ────────────────────────────────────
+new Chart(document.getElementById('c-src-stacked'),{
+  type:'bar',plugins:[stackedLabelPlugin],
+  data:{labels:['Jaspreet','Lalit','Ashutosh'],datasets:[
+    {label:'Checkout',data:[610018,1054555,643097],backgroundColor:'#1565C0CC',borderRadius:0},
+    {label:'S2S',    data:[219969,0,1600000],      backgroundColor:'#E65100CC',borderRadius:0},
+    {label:'Cart',   data:[92150,88320,11400],      backgroundColor:'#2E7D32CC',borderRadius:3},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmtFull(c.raw)}}},
+    scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>fmtS(v),font:{size:10}},grid:{color:'#F2F0EC'}}}
+  }
+});
+
+// ── ALL: Perf Table (replaces bubble) ────────────────────────────────
+(function(){
+  const active=ALL.filter(d=>d.total>0).sort((a,b)=>b.total-a.total);
+  const maxEff=Math.max(...active.map(d=>d.orders>0?d.total/d.orders*1000:0));
+  const tb=document.getElementById('perf-tbody');
+  active.forEach(d=>{
+    const eff=d.orders>0?Math.round(d.total/d.orders*1000):0;
+    const effPct=maxEff>0?Math.round(eff/maxEff*100):0;
+    const tcolor=d.col===BLUE?'#1565C0':d.col===GREEN?'#2E7D32':'#7B1FA2';
+    const teamLabel=d.col===BLUE?'Jaspreet':d.col===GREEN?'Lalit':'Ashutosh';
+    const cartBadge=d.carts>0?`<span class="badge bsmb">🛒 ${d.carts}</span>`:'—';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="bdm-nm">${d.name}</td>
+      <td><span style="font-size:10px;font-weight:600;color:${tcolor}">${teamLabel}</span></td>
+      <td class="mono">${d.orders?d.orders.toLocaleString('en-IN'):'—'}</td>
+      <td class="mono" style="font-weight:700;">${fmtFull(d.total)}</td>
+      <td>${cartBadge}</td>
+      <td class="mono">${eff?fmtFull(eff):'—'}</td>
+      <td>
+        <div class="eff-bar-wrap">
+          <div class="eff-bar-bg"><div class="eff-bar-fill" style="width:${effPct}%;background:${d.col};"></div></div>
+          <span style="font-size:10px;color:#888;">${effPct}%</span>
+        </div>
+      </td>`;
+    tb.appendChild(tr);
+  });
+})();
+
+// ── ALL: All-BDMs Table ───────────────────────────────────────────────
+(function(){
+  const tb=document.getElementById('all-tbody');
+  ALL.forEach(d=>{
+    const tcolor=d.col===BLUE?'color:#1565C0':d.col===GREEN?'color:#2E7D32':'color:#7B1FA2';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-size:10px;font-weight:600;${tcolor}">${d.team}</td><td class="bdm-nm">${d.name}</td><td>${d.accts}</td><td class="mono">${d.orders?d.orders.toLocaleString('en-IN'):'—'}</td><td>${d.carts}</td><td class="mono">${d.chk?fmtFull(d.chk):'—'}</td><td class="mono">${d.s2s?fmtFull(d.s2s):'—'}</td><td class="mono">${d.cart?fmtFull(d.cart):'—'}</td><td class="mono" style="font-weight:700;">${d.total?fmtFull(d.total):'₹0'}</td>`;
+    if(!d.total)tr.style.color='#bbb';
+    tb.appendChild(tr);
+  });
+  const tot=document.createElement('tr');tot.style.cssText='background:#F7F6F2;font-weight:700;';
+  tot.innerHTML=`<td colspan="2">GRAND TOTAL</td><td>96</td><td class="mono">4,62,038</td><td>14</td><td class="mono">₹23,07,671</td><td class="mono">₹18,19,969</td><td class="mono">₹1,91,870</td><td class="mono" style="color:#111;">₹43,19,510</td>`;
+  tb.appendChild(tot);
+})();
+
+// ── JASPREET: BDM Revenue ─────────────────────────────────────────────
+const J=ALL.filter(d=>d.team==='Jaspreet');
+new Chart(document.getElementById('c-j-rev'),{
+  type:'bar',
+  plugins:[{id:'jRevLbl',afterDatasetsDraw(chart){const{ctx}=chart;chart.data.datasets[0].data.forEach((v,j)=>{const bar=chart.getDatasetMeta(0).data[j];ctx.save();ctx.font='500 10px "Plus Jakarta Sans"';ctx.fillStyle='#333';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(fmtS(v),bar.x,bar.y-3);ctx.restore();});}}],
+  data:{labels:J.map(d=>d.name),datasets:[{data:J.map(d=>d.total),backgroundColor:BLUE+'CC',borderColor:BLUE,borderWidth:1,borderRadius:5}]},
+  options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:22}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtFull(c.raw)}}},
+    scales:{x:{ticks:{font:{size:11}},grid:{display:false}},y:{ticks:{callback:v=>fmtS(v),font:{size:10}},grid:{color:'#F2F0EC'}}}
+  }
+});
+
+// ── JASPREET: Revenue Sources stacked ────────────────────────────────
+new Chart(document.getElementById('c-j-src'),{
+  type:'bar',plugins:[stackedLabelPlugin],
+  data:{labels:J.map(d=>d.name),datasets:[
+    {label:'Checkout',data:J.map(d=>d.chk),backgroundColor:'#1565C0CC',borderRadius:0},
+    {label:'S2S',    data:J.map(d=>d.s2s),backgroundColor:'#E65100CC',borderRadius:0},
+    {label:'Cart',   data:J.map(d=>d.cart),backgroundColor:'#2E7D32CC',borderRadius:3},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmtFull(c.raw)}}},
+    scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>fmtS(v),font:{size:10}},grid:{color:'#F2F0EC'}}}
+  }
+});
+
+// ── LALIT: BDM Revenue ────────────────────────────────────────────────
+const L=ALL.filter(d=>d.team==='Lalit');
+new Chart(document.getElementById('c-l-rev'),{
+  type:'bar',
+  plugins:[{id:'lRevLbl',afterDatasetsDraw(chart){const{ctx}=chart;chart.data.datasets[0].data.forEach((v,j)=>{const bar=chart.getDatasetMeta(0).data[j];ctx.save();ctx.font='500 10px "Plus Jakarta Sans"';ctx.fillStyle='#333';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(fmtS(v),bar.x,bar.y-3);ctx.restore();});}}],
+  data:{labels:L.map(d=>d.name),datasets:[{data:L.map(d=>d.total),backgroundColor:GREEN+'CC',borderColor:GREEN,borderWidth:1,borderRadius:5}]},
+  options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:22}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtFull(c.raw)}}},
+    scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{callback:v=>fmtS(v),font:{size:10}},grid:{color:'#F2F0EC'}}}
+  }
+});
+
+// ── LALIT: Revenue Sources stacked ───────────────────────────────────
+new Chart(document.getElementById('c-l-src'),{
+  type:'bar',plugins:[stackedLabelPlugin],
+  data:{labels:L.map(d=>d.name),datasets:[
+    {label:'Checkout',data:L.map(d=>d.chk),backgroundColor:'#1565C0CC',borderRadius:0},
+    {label:'Cart',   data:L.map(d=>d.cart),backgroundColor:'#2E7D32CC',borderRadius:3},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmtFull(c.raw)}}},
+    scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>fmtS(v),font:{size:10}},grid:{color:'#F2F0EC'}}}
+  }
+});
+
+// ── ASHUTOSH: BDM Revenue ────────────────────────────────────────────
+const A=ALL.filter(d=>d.team==='Ashutosh');
+new Chart(document.getElementById('c-a-rev'),{
+  type:'bar',
+  plugins:[{id:'aRevLbl',afterDatasetsDraw(chart){const{ctx}=chart;chart.data.datasets[0].data.forEach((v,j)=>{const bar=chart.getDatasetMeta(0).data[j];if(!v)return;ctx.save();ctx.font='500 10px "Plus Jakarta Sans"';ctx.fillStyle='#333';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(fmtS(v),bar.x,bar.y-3);ctx.restore();});}}],
+  data:{labels:A.map(d=>d.name),datasets:[{data:A.map(d=>d.total),backgroundColor:PURPLE+'CC',borderColor:PURPLE,borderWidth:1,borderRadius:5}]},
+  options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:22}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtFull(c.raw)}}},
+    scales:{x:{ticks:{font:{size:11}},grid:{display:false}},y:{ticks:{callback:v=>fmtS(v),font:{size:10}},grid:{color:'#F2F0EC'}}}
+  }
+});
+
+// ── ASHUTOSH: Revenue Sources stacked ────────────────────────────────
+new Chart(document.getElementById('c-a-src'),{
+  type:'bar',plugins:[stackedLabelPlugin],
+  data:{labels:A.map(d=>d.name),datasets:[
+    {label:'Checkout',data:A.map(d=>d.chk),backgroundColor:PURPLE+'CC',borderRadius:0},
+    {label:'S2S',    data:A.map(d=>d.s2s),backgroundColor:'#E65100CC',borderRadius:0},
+    {label:'Cart',   data:A.map(d=>d.cart),backgroundColor:'#2E7D32CC',borderRadius:3},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmtFull(c.raw)}}},
+    scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>fmtS(v),font:{size:10}},grid:{color:'#F2F0EC'}}}
+  }
+});
+
+// ── Tab logic ─────────────────────────────────────────────────────────
+function showTab(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
